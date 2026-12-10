@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imperial Guaianá | Boutique de Calçados</title>
+<style>
+:root{--green:#153c32;--gold:#b99a59;--paper:#f1e8d4;--ink:#342a20;--cream:#fff8e9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,serif}
+header{background:var(--green);color:#e4ca8d;text-align:center;padding:22px 12px;border-bottom:5px double var(--gold)}
+header h1{font-weight:normal;letter-spacing:3px;margin:8px 0;font-size:clamp(25px,5vw,40px)}
+header .sub{font-size:11px;letter-spacing:4px}
+footer{background:var(--green);color:#d7bf87;text-align:center;padding:16px;font-size:11px;letter-spacing:2px}
+button{font:inherit;cursor:pointer;background:var(--green);color:var(--cream);border:3px double var(--gold);padding:11px 15px}
+button.gold{background:var(--gold);color:var(--green)}button.light{background:#faf2df;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+input,select{font:inherit;background:#fffaf0;color:var(--ink);border:1px solid var(--gold);padding:12px;width:100%;margin:6px 0 14px}
+label{font-size:13px}.wrap{max-width:1100px;margin:auto}.nav{display:flex;flex-wrap:wrap;gap:7px;padding:12px 18px;background:#e0d0ad;align-items:center}
+.nav .spacer{flex:1}.welcome{padding:10px 20px;font-size:12px;color:#806d4c}
+.body{padding:22px}.hero{text-align:center;padding:55px 18px;background:linear-gradient(135deg,#153c32,#234e40);color:#ead8ad;border:4px double var(--gold);outline:3px solid var(--green);outline-offset:-12px}
+.hero .orn{font-size:32px;color:var(--gold);letter-spacing:8px}.hero h2{font-size:clamp(32px,6vw,48px);font-weight:normal;margin:16px 0}
+.login{max-width:420px;margin:28px auto;padding:25px;border:4px double var(--gold);background:var(--cream)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{padding:14px;border:3px double var(--gold);background:var(--cream)}
+.art{height:130px;display:grid;place-items:center;background:radial-gradient(ellipse,#fffaf0,#d9c69f);font-size:62px}
+.brand{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#806d4c}.price{font-size:21px;color:var(--green);font-weight:bold}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #c8b58c}
+.muted{font-size:12px;color:#806d4c}.error{color:#a12f25;font-size:13px}.stat{font-size:28px;color:var(--green)}
+.center{text-align:center}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+@media(max-width:520px){.body{padding:14px}.nav{padding:10px}.line{align-items:flex-start}.hero{padding:45px 20px}}
+</style>
+</head>
+<body>
+<header><div style="font-size:28px">❦ ♛ ❦</div><h1>IMPERIAL GUAIANÁ</h1><div class="sub">CALÇADOS & ESTILO</div></header>
+<main class="wrap" id="app"></main>
+<footer>❦ IMPERIAL GUAIANÁ · DEMONSTRAÇÃO INTERATIVA ❦</footer>
+<script>
+(()=>{
+const initial=[
+['Nike','Air Force 1',799.99],['Nike','Court Vision Low',549.99],['Nike','Revolution 8',399.99],
+['Adidas','Samba OG',799.99],['Adidas','Gazelle',699.99],['Adidas','Grand Court',399.99],
+['Olympikus','Corre 4',599.99],['Olympikus','Index 4',419.90],['Olympikus','Quadra 2',229.99],
+['Oakley','Flak III',899.90],['Oakley','Halftrack III',699.90],['Oakley','Airstrip',1399.90],
+['Puma','Suede Classic',499.90],['Puma','Smash 3.0',329.90],['Puma','Carina 2.0',399.90],
+['Havaianas','Top',34.99],['Havaianas','Brasil Logo',49.99],['Havaianas','Slim',49.99],
+['Kenner','Rakka Mono',194.90],['Kenner','Kivah',279.90],['Kenner','Red',209.99],
+['Zara','Tênis casual',399],['Zara','Mocassim clássico',459],['Zara','Bota de couro',699]
+].map((p,i)=>({id:i+1,brand:p[0],name:p[1],price:p[2],stock:20,active:true}));
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('ig-demo-'+k))??d}catch(e){return d}};
+let products=read('products',initial),orders=read('orders',[]),accounts=read('accounts',[]);
+let user=null,role='client',screen='login',brand='Todas',cart=[],selected=null,editing=null,error='',payment='',lastOrder=null;
+const app=document.getElementById('app'),money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{localStorage.setItem('ig-demo-products',JSON.stringify(products));localStorage.setItem('ig-demo-orders',JSON.stringify(orders));localStorage.setItem('ig-demo-accounts',JSON.stringify(accounts))};
+const total=()=>cart.reduce((a,p)=>a+p.price*p.qty,0);
+const icons=p=>['Havaianas','Kenner'].includes(p.brand)?'🩴':p.name.toLowerCase().includes('bota')?'🥾':p.name.toLowerCase().includes('mocassim')?'👞':'👟';
+function nav(){if(!user)return '';return `<div class="nav">${user.role==='admin'?'<button data-a="dashboard">Painel</button><button data-a="inventory">Produtos</button><button data-a="new">Cadastrar produto</button><button data-a="orders">Pedidos</button>':'<button data-a="shop">Vitrine</button><button data-a="cart">Sacola (${cart.reduce((a,p)=>a+p.qty,0)})</button><button data-a="orders">Meus pedidos</button>'}<span class="spacer"></span><button class="light" data-a="logout">Sair</button></div><div class="welcome">Bem-vindo(a), ${esc(user.name)}</div>`}
+function render(){
+let h='';
+if(screen==='login')h=`<section class="login"><div class="center" style="font-size:30px;color:var(--gold)">❦</div><h2 class="center">Acesso à boutique</h2><div class="grid" style="grid-template-columns:1fr 1fr"><button class="${role==='client'?'':'light'}" data-a="role" data-v="client">Cliente</button><button class="${role==='admin'?'':'light'}" data-a="role" data-v="admin">Administrador</button></div><form id="login"><label>E-mail</label><input name="email" type="email" required placeholder="Seu e-mail"><label>Senha</label><input name="password" type="password" required placeholder="Sua senha"><p class="error">${esc(error)}</p><button class="gold" style="width:100%">Entrar</button></form><button class="light" style="width:100%;margin-top:8px" data-a="demo">Entrar com conta de demonstração</button>${role==='client'?'<button class="light" style="width:100%;margin-top:8px" data-a="register">Criar conta de teste</button>':''}<p class="muted">Protótipo local. Não use senhas reais.</p></section>`;
+if(screen==='register')h=`<section class="login"><h2>Criar conta de cliente</h2><form id="register"><label>Nome</label><input name="name" required><label>E-mail</label><input name="email" type="email" required><label>Senha (mínimo 6 caracteres)</label><input name="password" type="password" minlength="6" required><p class="error">${esc(error)}</p><button class="gold">Cadastrar</button></form><button class="light" data-a="login">Voltar</button></section>`;
+if(screen==='dashboard')h=`<div class="body"><p class="brand">Área exclusiva · Administração</p><h2>Painel de gestão</h2><div class="grid">${[['Produtos',products.length],['Pedidos',orders.length],['Unidades em estoque',products.reduce((a,p)=>a+p.stock,0)],['Vendas simuladas',money(orders.reduce((a,o)=>a+o.total,0))]].map(x=>`<div class="card"><p>${x[0]}</p><div class="stat">${x[1]}</div></div>`).join('')}</div><div class="actions"><button data-a="inventory">Gerenciar catálogo</button><button class="gold" data-a="new">Adicionar produto</button><button data-a="orders">Consultar pedidos</button></div></div>`;
+if(screen==='inventory')h=`<div class="body"><h2>Produtos cadastrados</h2><button class="gold" data-a="new">+ Novo produto</button>${products.map(p=>`<div class="line"><div><strong>${esc(p.name)}</strong><div class="muted">${esc(p.brand)} · Estoque: ${p.stock} · ${p.active?'Visível':'Oculto'}</div>${money(p.price)}</div><button data-a="edit" data-v="${p.id}">Editar</button></div>`).join('')}</div>`;
+if(screen==='edit')h=`<div class="body"><h2>${editing?'Editar produto':'Cadastrar produto'}</h2><form id="product"><label>Marca</label><input name="brand" required value="${esc(editing?.brand||'')}"><label>Nome do modelo</label><input name="name" required value="${esc(editing?.name||'')}"><label>Preço (R$)</label><input name="price" type="number" min=".01" step=".01" required value="${editing?.price??''}"><label>Estoque</label><input name="stock" type="number" min="0" step="1" required value="${editing?.stock??0}"><label>Visibilidade</label><select name="active"><option value="1">Disponível</option><option value="0" ${editing&&!editing.active?'selected':''}>Oculto</option></select><button class="gold">Salvar produto</button></form>${editing?`<button class="light" data-a="delete" data-v="${editing.id}">Excluir produto</button>`:''} <button class="light" data-a="inventory">Cancelar</button></div>`;
+if(screen==='shop')h=`<section class="hero"><div class="orn">❦ ❖ ❦</div><h2>A elegância de cada passo.</h2><p>Descubra sua próxima escolha.</p></section><div class="body"><div class="nav">${['Todas',...new Set(products.map(p=>p.brand))].map(b=>`<button class="${brand===b?'':'light'}" data-a="brand" data-v="${esc(b)}">${esc(b)}</button>`).join('')}</div><div class="grid" style="margin-top:16px">${products.filter(p=>p.active&&(brand==='Todas'||p.brand===brand)).map(p=>`<article class="card"><div class="art">${icons(p)}</div><p class="brand">${esc(p.brand)}</p><strong>${esc(p.name)}</strong><p class="price">${money(p.price)}</p><p class="muted">Estoque: ${p.stock}</p><button data-a="select" data-v="${p.id}" ${p.stock<1?'disabled':''}>${p.stock?'Escolher':'Esgotado'}</button></article>`).join('')}</div></div>`;
+if(screen==='detail')h=`<div class="body"><button class="light" data-a="shop">← Voltar</button><div class="card center" style="max-width:450px;margin:20px auto"><div class="art" style="font-size:90px">${icons(selected)}</div><p class="brand">${esc(selected.brand)}</p><h2>${esc(selected.name)}</h2><p class="price">${money(selected.price)}</p><form id="add"><label>Numeração</label><select name="size" required><option value="">Selecione</option>${Array.from({length:13},(_,i)=>`<option>${33+i}</option>`).join('')}</select><button class="gold">Adicionar à sacola</button></form><p class="error">${esc(error)}</p></div></div>`;
+if(screen==='cart')h=`<div class="body"><h2>Sua sacola</h2>${cart.map((p,i)=>`<div class="line"><div>${esc(p.name)}<div class="muted">Tamanho ${p.size} · ${money(p.price)}</div></div><div><button data-a="minus" data-v="${i}">−</button> ${p.qty} <button data-a="plus" data-v="${i}">+</button></div></div>`).join('')||'<p>Sua sacola está vazia.</p>'}<h2>Total: ${money(total())}</h2><p class="error">${esc(error)}</p><button class="light" data-a="shop">Continuar comprando</button> ${cart.length?'<button class="gold" data-a="checkout">Finalizar pedido</button>':''}</div>`;
+if(screen==='checkout')h=`<div class="body"><h2>Forma de pagamento</h2><p class="muted">Simulação. Nenhuma cobrança será feita.</p><div class="grid">${['Pix','Crédito','Débito','Dinheiro'].map(p=>`<button class="${payment===p?'':'light'}" data-a="pay" data-v="${p}">${p}</button>`).join('')}</div><h2>Total: ${money(total())}</h2><p class="error">${esc(error)}</p><button class="gold" data-a="finish" ${payment?'':'disabled'}>Confirmar pedido</button></div>`;
+if(screen==='done')h=`<div class="body center" style="padding:50px 15px"><div style="font-size:45px;color:var(--gold)">♛</div><h2>Obrigado pela preferência!</h2><p>Pedido de demonstração registrado.</p><div style="font-size:64px;color:var(--green)">#${lastOrder}</div><button data-a="shop">Voltar à vitrine</button></div>`;
+if(screen==='orders')h=`<div class="body"><h2>${user.role==='admin'?'Todos os pedidos':'Meus pedidos'}</h2>${orders.filter(o=>user.role==='admin'||o.email===user.email).slice().reverse().map(o=>`<div class="card" style="margin-bottom:12px"><strong>Pedido #${o.id}</strong><p class="muted">${esc(o.customer)} · ${esc(o.date)}</p>${o.items.map(p=>`<p>${p.qty} × ${esc(p.name)} · Nº ${p.size}</p>`).join('')}<p class="price">${money(o.total)}</p><p>${esc(o.payment)} · ${esc(o.status)}</p>${user.role==='admin'?`<button data-a="complete" data-v="${o.id}" ${o.status==='Entregue'?'disabled':''}>Marcar como entregue</button>`:''}</div>`).join('')||'<p>Nenhum pedido registrado.</p>'}</div>`;
+app.innerHTML=nav()+h;
+}
+async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;error='';
+if(a==='role')role=v;if(a==='login'||a==='register')screen=a;
+if(a==='demo'){user=role==='admin'?{role:'admin',name:'Administrador',email:'admin@imperial.exemplo'}:{role:'client',name:'Cliente demonstração',email:'cliente@imperial.exemplo'};screen=role==='admin'?'dashboard':'shop'}
+if(a==='logout'){user=null;cart=[];screen='login';role='client'}
+if(user?.role==='admin'){
+if(['dashboard','inventory','orders'].includes(a))screen=a;
+if(a==='new'){editing=null;screen='edit'}if(a==='edit'){editing=products.find(p=>p.id===+v);screen='edit'}
+if(a==='delete'){products=products.filter(p=>p.id!==+v);save();screen='inventory'}
+if(a==='complete'){let o=orders.find(o=>o.id===+v);if(o)o.status='Entregue';save()}
+}
+if(user?.role==='client'){
+if(['shop','cart','orders'].includes(a))screen=a;
+if(a==='brand'){brand=v;screen='shop'}if(a==='select'){selected=products.find(p=>p.id===+v);screen='detail'}
+if(a==='minus'){if(--cart[+v].qty===0)cart.splice(+v,1)}
+if(a==='plus'){let p=cart[+v],stock=products.find(x=>x.id===p.id)?.stock||0;if(cart.filter(x=>x.id===p.id).reduce((n,x)=>n+x.qty,0)<stock)p.qty++;else error='Limite de estoque atingido.'}
+if(a==='checkout'&&cart.length){payment='';screen='checkout'}if(a==='pay')payment=v;
+if(a==='finish'&&payment&&cart.length){if(cart.some(p=>cart.filter(x=>x.id===p.id).reduce((n,x)=>n+x.qty,0)>(products.find(x=>x.id===p.id)?.stock||0)))error='Estoque insuficiente.';else{lastOrder=Math.max(1000,...orders.map(o=>o.id))+1;orders.push({id:lastOrder,customer:user.name,email:user.email,items:cart.map(p=>({...p})),total:total(),payment,status:'Em separação',date:new Date().toLocaleString('pt-BR')});cart.forEach(p=>products.find(x=>x.id===p.id).stock-=p.qty);cart=[];save();screen='done'}}
+}
+render()});
+app.addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));error='';
+if(e.target.id==='login'){if(role==='admin'){if(f.email==='admin@imperial.exemplo'&&f.password==='Imperial2026'){user={role:'admin',name:'Administrador',email:f.email};screen='dashboard'}else error='Credenciais de demonstração inválidas.'}else{const ac=accounts.find(a=>a.email===f.email.toLowerCase());if(ac&&ac.hash===await hash(f.password)){user={role:'client',name:ac.name,email:ac.email};screen='shop'}else error='Conta ou senha inválida.'}}
+if(e.target.id==='register'){let email=f.email.toLowerCase();if(accounts.some(a=>a.email===email))error='E-mail já cadastrado.';else{accounts.push({name:f.name,email,hash:await hash(f.password)});save();user={role:'client',name:f.name,email};screen='shop'}}
+if(e.target.id==='product'&&user?.role==='admin'){let p={id:editing?.id??Date.now(),brand:f.brand.trim(),name:f.name.trim(),price:Number(f.price),stock:Number(f.stock),active:f.active==='1'};products=editing?products.map(x=>x.id===editing.id?p:x):[...products,p];save();screen='inventory'}
+if(e.target.id==='add'&&user?.role==='client'){let reserved=cart.filter(p=>p.id===selected.id).reduce((n,p)=>n+p.qty,0);if(reserved>=(products.find(p=>p.id===selected.id)?.stock||0))error='Estoque insuficiente.';else{let p=cart.find(p=>p.id===selected.id&&p.size===f.size);if(p)p.qty++;else cart.push({...selected,size:f.size,qty:1});screen='shop'}}
+render()});
+render();
+})();
+</script>
+</body></html>
